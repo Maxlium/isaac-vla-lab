@@ -1,0 +1,18 @@
+[project]
+name = "isaac-vla-lab"
+version = "0.1.0"
+description = "UR Robotiq language sorting: demonstration collection and SmolVLA evaluation"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "lerobot[smolvla,training]==0.6.1",
+  "torch==2.11.0",
+  "torchvision==0.26.0",
+  "torchcodec==0.11.0",
+  "h5py>=3.12,<4",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+lerobot = { path = "third_party/lerobot", editable = true }

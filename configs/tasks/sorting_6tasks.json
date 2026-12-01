@@ -1,0 +1,21 @@
+{
+  "name": "sorting_6tasks",
+  "scene_task": "language_color_tray_sort",
+  "description": "Full 6-instruction sorting benchmark: place any of {red, green, blue} cubes into {left, right} trays across all 6 color-slot permutations with continuous XY jitter and minimum L2 separation.",
+  "layout_strategy": "color_permutations",
+  "instructions": [
+    "red-left",
+    "red-right",
+    "green-left",
+    "green-right",
+    "blue-left",
+    "blue-right"
+  ],
+  "minimum_separation_m": 0.05,
+  "default_splits": {
+    "train": 36,
+    "validation": 6,
+    "test": 12
+  },
+  "default_seed": 42
+}

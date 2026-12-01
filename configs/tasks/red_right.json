@@ -1,0 +1,16 @@
+{
+  "name": "red_right",
+  "scene_task": "language_color_tray_sort",
+  "description": "Single-instruction starter task: place the red cube into the right tray across a stratified XY grid while green and blue cubes remain at fixed nominal positions.",
+  "layout_strategy": "stratified_red_grid",
+  "instructions": [
+    "red-right"
+  ],
+  "grid_side": 15,
+  "default_splits": {
+    "train": 120,
+    "validation": 24,
+    "test": 36
+  },
+  "default_seed": 42019
+}

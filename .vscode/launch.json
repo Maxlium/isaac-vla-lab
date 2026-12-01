@@ -1,0 +1,228 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "01 Manifest | Generate 1 Train + 1 Val + 1 Test (red_right)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/cli/make_manifest.py",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src",
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "args": [
+        "outputs/debug/${input:debugRun}/layouts.json",
+        "--task", "red_right",
+        "--train", "1",
+        "--validation", "1",
+        "--test", "1",
+        "--seed", "42022"
+      ]
+    },
+    {
+      "name": "02a Collect (Scripted) | 2 Episodes via Script + cuRobo",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/cli/collect_script.py",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "subProcess": true,
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "ISAAC_PYTHON": "${input:isaacPython}",
+        "OMNI_KIT_ACCEPT_EULA": "${input:omniKitEula}"
+      },
+      "args": [
+        "batch",
+        "--manifest", "outputs/debug/${input:debugRun}/layouts.json",
+        "--output", "outputs/debug/${input:debugRun}/collection",
+        "--gpus", "0",
+        "--limit", "2",
+        "--timeout", "3600"
+      ]
+    },
+    {
+      "name": "02b Replay | Verify Recorded Native HDF5 Episode",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/cli/replay_demo.py",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "subProcess": true,
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "CUDA_VISIBLE_DEVICES": "0",
+        "HEADLESS": "1",
+        "ISAAC_PYTHON": "${input:isaacPython}",
+        "OMNI_KIT_ACCEPT_EULA": "${input:omniKitEula}"
+      },
+      "args": [
+        "datasets/red-right-script-v1/raw/train-red-001-red-right.hdf5",
+        "--view", "front",
+        "--device", "cpu",
+        "--viz", "none"
+      ]
+    },
+    {
+      "name": "03 Convert | Native HDF5 -> LeRobot v3 Dataset",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/cli/convert_lerobot.py",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src",
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "args": [
+        "--raw", "outputs/debug/${input:debugRun}/collection/raw",
+        "--output", "outputs/debug/${input:debugRun}/lerobot"
+      ]
+    },
+    {
+      "name": "04a Train | Prepare Leak-Free SmolVLA Workspace",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/cli/train_smolvla.py",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src",
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "args": [
+        "prepare",
+        "--dataset", "outputs/debug/${input:debugRun}/lerobot",
+        "--workspace", "outputs/debug/${input:debugRun}/workspace"
+      ]
+    },
+    {
+      "name": "04b Train | Inspect Accelerate Trainer Command",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/cli/train_smolvla.py",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src",
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "args": [
+        "command",
+        "--workspace", "outputs/debug/${input:debugRun}/workspace",
+        "--output", "outputs/debug/${input:debugRun}/train-command",
+        "--gpus", "0"
+      ]
+    },
+    {
+      "name": "04c Train | Single Optimizer Step in Official LeRobot",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "lerobot.scripts.lerobot_train",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": false,
+      "env": {
+        "CUDA_VISIBLE_DEVICES": "0",
+        "ACCELERATE_MIXED_PRECISION": "bf16",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "HF_HUB_OFFLINE": "1",
+        "HF_HUB_DISABLE_TELEMETRY": "1",
+        "TOKENIZERS_PARALLELISM": "false",
+        "HF_HOME": "${workspaceFolder}/.cache/huggingface"
+      },
+      "args": [
+        "--policy.path=outputs/debug/${input:debugRun}/workspace/initial_model",
+        "--policy.device=cuda",
+        "--policy.use_amp=false",
+        "--policy.push_to_hub=false",
+        "--policy.freeze_vision_encoder=true",
+        "--policy.train_expert_only=true",
+        "--policy.train_state_proj=true",
+        "--policy.optimizer_lr=0.0001",
+        "--policy.scheduler_warmup_steps=0",
+        "--policy.scheduler_decay_steps=1",
+        "--dataset.repo_id=local/ur_vla_training",
+        "--dataset.root=outputs/debug/${input:debugRun}/workspace/dataset",
+        "--dataset.video_backend=torchcodec",
+        "--dataset.eval_split=0.25",
+        "--dataset.use_imagenet_stats=false",
+        "--dataset.image_transforms.enable=false",
+        "--num_workers=0",
+        "--batch_size=1",
+        "--steps=1",
+        "--seed=5005",
+        "--log_freq=1",
+        "--eval_steps=0",
+        "--env_eval_freq=0",
+        "--save_checkpoint=false",
+        "--wandb.enable=false",
+        "--output_dir=outputs/debug/${input:debugRun}/train-one-step"
+      ]
+    },
+    {
+      "name": "05 Eval | Closed-Loop SmolVLA Rollout on 1 Frozen Test Case",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/cli/eval_policy.py",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "subProcess": true,
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "ISAAC_PYTHON": "${input:isaacPython}",
+        "OMNI_KIT_ACCEPT_EULA": "${input:omniKitEula}"
+      },
+      "args": [
+        "--config", "configs/eval/eval_debug.json",
+        "--test-manifest", "datasets/red-right-script-v1/layouts.json",
+        "--episode", "test-red-001-red-right",
+        "--limit", "1",
+        "--checkpoint", "outputs/red-right-script-v1/training/smolvla_120ep_20k_steps/checkpoints/best/pretrained_model",
+        "--output", "outputs/debug/${input:debugRun}/evaluation",
+        "--execute-chunk-steps", "5",
+        "--policy-gpu", "1",
+        "--simulation-gpu", "0"
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "id": "debugRun",
+      "type": "promptString",
+      "description": "Debug run directory name under outputs/debug/ (use the same name across 01–04, e.g. walkthrough).",
+      "default": "walkthrough"
+    },
+    {
+      "id": "isaacPython",
+      "type": "promptString",
+      "description": "Path to the ISAAC_PYTHON executable (keep trailing bin/python).",
+      "default": "~/miniforge3/envs/max-isaac/bin/python"
+    },
+    {
+      "id": "omniKitEula",
+      "type": "promptString",
+      "description": "Type YES only if you have read and accepted the NVIDIA Omniverse License Agreement (press Esc to cancel)."
+    }
+  ]
+}

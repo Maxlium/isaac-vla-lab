@@ -1,0 +1,9 @@
+diff --git a/src/curobo/curobolib/cpp/helper_math.h b/src/curobo/curobolib/cpp/helper_math.h
+index f0140ae..de78f53 100644
+--- a/src/curobo/curobolib/cpp/helper_math.h
++++ b/src/curobo/curobolib/cpp/helper_math.h
+@@ -1130,4 +1129,0 @@ inline __host__ __device__ uint4 max(uint4 a, uint4 b)
+-inline __device__ __host__ float lerp(float a, float b, float t)
+-{
+-    return a + t*(b-a);
+-}

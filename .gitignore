@@ -1,0 +1,15 @@
+# Runtime data, models, logs, downloads and third-party source.
+/datasets/
+/outputs/
+/third_party/
+/.cache/
+/.venv/
+/wandb/
+/runs/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+.env
+.env.*

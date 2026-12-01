@@ -1,0 +1,31 @@
+{
+  "collector": "mimic",
+  "description": "Isaac Lab Mimic data generator: transforms annotated source demonstrations to new object poses using subtask waypoint interpolation.",
+  "env_name": "UR5e-Robotiq-Mimic-v1",
+  "eef_name": "gripper",
+  "coordinate_frame": "robot_base",
+  "quaternion_order": "xyzw",
+  "preparation_steps": 20,
+  "maximum_physical_steps": 450,
+  "interpolation_steps": 30,
+  "action_noise": 0.0,
+  "subtasks": [
+    {
+      "object_ref": "target_cube",
+      "signal": "grasp",
+      "start_phase": "descend_grasp",
+      "end_phase": "planned_transfer"
+    },
+    {
+      "object_ref": "destination_tray",
+      "signal": "place",
+      "start_phase": "lower_to_tray",
+      "end_phase": null
+    }
+  ],
+  "validation": {
+    "fk_position_max_m": 0.001,
+    "fk_rotation_max_rad": 0.001,
+    "ik_joint_delta_max_rad": 0.15
+  }
+}

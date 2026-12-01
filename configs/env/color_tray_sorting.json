@@ -1,0 +1,140 @@
+{
+  "task": "language_color_tray_sort",
+  "control_dt_s": 0.1,
+  "cube_size_m": 0.04,
+  "table_top_z_m": 0.75,
+  "tray": {
+    "inner_size_m": [
+      0.24,
+      0.24
+    ],
+    "wall_thickness_m": 0.01,
+    "wall_height_m": 0.025,
+    "bottom_thickness_m": 0.01
+  },
+  "success": {
+    "inner_margin_m": 0.005,
+    "floor_tolerance_m": 0.005,
+    "open_master_max_rad": 0.03,
+    "retreat_min_m": 0.1,
+    "linear_speed_max_m_s": 0.05,
+    "angular_speed_max_rad_s": 0.5,
+    "stable_steps": 10,
+    "timeout_s": 45.0
+  },
+  "contact_force_max_N": 0.5,
+  "cubes": {
+    "red": {
+      "xy_m": [
+        -0.14,
+        0.0
+      ],
+      "color": [
+        0.9,
+        0.05,
+        0.05
+      ]
+    },
+    "green": {
+      "xy_m": [
+        0.01,
+        0.0
+      ],
+      "color": [
+        0.05,
+        0.8,
+        0.08
+      ]
+    },
+    "blue": {
+      "xy_m": [
+        0.16,
+        0.0
+      ],
+      "color": [
+        0.05,
+        0.15,
+        0.9
+      ]
+    }
+  },
+  "trays": {
+    "left": {
+      "center_xy_m": [
+        0.01,
+        0.25
+      ]
+    },
+    "right": {
+      "center_xy_m": [
+        0.01,
+        -0.25
+      ]
+    }
+  },
+  "left_right_definition": "Robot faces world +X: left=+Y, right=-Y",
+  "wrist_camera": {
+    "parent_prim": "Robot/Gripper/Robotiq_2F_85/base_link",
+    "parent_body": "base_link_0",
+    "offset_pos_m": [
+      -0.12,
+      0.0,
+      -0.02
+    ],
+    "offset_quat_ros_xyzw": [
+      -0.22873362913336914,
+      0.22873362913336914,
+      -0.6690896254639422,
+      0.6690896254639422
+    ],
+    "focal_length_mm": 20.0,
+    "horizontal_aperture_mm": 30.0,
+    "virtual_sensor_only": true,
+    "calibration_id": "wrist_outer_v1"
+  },
+  "cases": {
+    "red-left": "Put the red cube into the left tray.",
+    "red-right": "Put the red cube into the right tray.",
+    "green-left": "Put the green cube into the left tray.",
+    "green-right": "Put the green cube into the right tray.",
+    "blue-left": "Put the blue cube into the left tray.",
+    "blue-right": "Put the blue cube into the right tray."
+  },
+  "non_target_max_displacement_m": 0.005,
+  "non_target_max_rotation_rad": 0.08726646259971647,
+  "front_camera": {
+    "width": 640,
+    "height": 480,
+    "eye_w_m": [
+      1.25,
+      0.0,
+      1.6
+    ],
+    "lookat_w_m": [
+      -0.1,
+      0.0,
+      0.95
+    ],
+    "focal_length_mm": 20.0,
+    "horizontal_aperture_mm": 30.0,
+    "calibration_id": "front_v1"
+  },
+  "slot_centers_xy_m": [
+    [
+      -0.14,
+      0.0
+    ],
+    [
+      0.01,
+      0.0
+    ],
+    [
+      0.16,
+      0.0
+    ]
+  ],
+  "position_jitter_m": 0.05,
+  "carrying_distance_max_m": 0.08,
+  "expert_reference_dt_s": 0.04,
+  "planner_reference_dt_s": 0.04
+}

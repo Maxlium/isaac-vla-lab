@@ -1,0 +1,17 @@
+{
+  "base_model": "lerobot/smolvla_base",
+  "base_revision": "5e8d12a6e2975b0e5e5fce7c8caf47c371d257b6",
+  "base_sha256": "7cd549ac2351fb069c0ddb3c34ad2d09cfc92b56a15dccdfc2e41467aaca01eb",
+  "vlm_model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+  "vlm_revision": "4cde9d208e19519c36917aa170fffc7e381aa0ad",
+  "steps": 20000,
+  "batch_size_per_gpu": 16,
+  "chunk_size": 50,
+  "execute_chunk_steps": 5,
+  "learning_rate": 0.0001,
+  "warmup_steps": 1000,
+  "eval_interval": 2000,
+  "workers_per_gpu": 4,
+  "prefetch_factor": 2,
+  "seed": 5005
+}

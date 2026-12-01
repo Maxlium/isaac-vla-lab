@@ -1,0 +1,13 @@
+{
+  "collector": "script",
+  "description": "Scripted pick-and-place expert using cuRobo global collision-free joint trajectories and local Damped Least Squares (DLS) Cartesian control.",
+  "preparation_steps": 20,
+  "maximum_physical_steps": 450,
+  "planner_settle_steps": 15,
+  "validation": {
+    "max_joint_tracking_error_rad": 0.15,
+    "max_tcp_tracking_error_m": 0.03,
+    "endpoint_position_tolerance_m": 0.01,
+    "endpoint_rotation_tolerance_deg": 5.0
+  }
+}
