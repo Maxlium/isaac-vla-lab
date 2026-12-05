@@ -13,7 +13,10 @@
   <img src="https://img.shields.io/badge/cuRobo-CUDA_13.0-008080" alt="cuRobo CUDA 13" />
   <img src="https://img.shields.io/badge/LeRobot-v0.6.1-FFD21E?logo=huggingface&logoColor=black" alt="LeRobot v0.6.1" />
   <img src="https://img.shields.io/badge/Policy-SmolVLA_(BF16)-2563EB" alt="SmolVLA" />
+  <br />
   <img src="https://img.shields.io/badge/Frozen_Test_Success-88.9%25_(32%2F36)-16A34A" alt="Test Success 88.9%" />
+  <a href="https://huggingface.co/datasets/maxlium/isaac-vla-lab-red-right"><img src="https://img.shields.io/badge/Dataset-isaac--vla--lab--red--right-FFD21E?logo=huggingface&logoColor=black" alt="Hugging Face Dataset" /></a>
+  <a href="https://huggingface.co/maxlium/smolvla-isaac-vla-lab-red-right"><img src="https://img.shields.io/badge/Best_Model-smolvla--red--right-FF9D00?logo=huggingface&logoColor=white" alt="Hugging Face Best Model" /></a>
 </p>
 
 **Isaac VLA Lab** is a clean, reproducible, end-to-end **Vision-Language-Action (VLA)** tabletop manipulation benchmark built around a **UR5e** 6-DoF robot arm equipped with a **Robotiq 2F-85** parallel-jaw gripper and dual RGB cameras (`front` + `wrist`).
@@ -271,6 +274,41 @@ LeRobot: 0.6.1 | Torch: 2.11.0+cu128 | SmolVLAPolicy: SmolVLAPolicy | GPUs: 2
 ---
 
 ## 5. Reproducing the `"Put the red cube into the right tray."` Pipeline
+
+### Prebuilt Hugging Face Artifacts (`Dataset Splits` & `Best Model`)
+
+Want to inspect the demonstrations in your browser or evaluate the trained checkpoint directly without re-collecting data or training? Both the verified LeRobot v3.0 dataset and best SmolVLA checkpoint are hosted on Hugging Face:
+
+- **Dataset (`144` episodes, `797 MB`)**: [`maxlium/isaac-vla-lab-red-right`](https://huggingface.co/datasets/maxlium/isaac-vla-lab-red-right) &nbsp;|&nbsp; [🎥 Open in LeRobot Online Visualizer](https://huggingface.co/spaces/lerobot/visualize_dataset?path=maxlium/isaac-vla-lab-red-right)
+- **Best Checkpoint (`step 20,000`, `88.9%` closed-loop)**: [`maxlium/smolvla-isaac-vla-lab-red-right`](https://huggingface.co/maxlium/smolvla-isaac-vla-lab-red-right)
+
+#### How `train` / `validation` / `test` Splits Are Organized
+
+All three splits come from the same zero-overlap `15 × 15` stratified red-cube grid (`layouts.json`, seed `42019`):
+
+| Split | Location in Hugging Face Dataset | Episodes / Layouts | Frames | Purpose & Notes |
+| :--- | :--- | :---: | :---: | :--- |
+| **`train`** | `episodes 0:120` (`meta/info.json` `"train": "0:120"`) | `120` demos | `37,310` | Policy training (`meta/stats.json` is computed **strictly** from these 120 episodes) |
+| **`validation`** | `episodes 120:144` (`meta/info.json` `"validation": "120:144"`) | `24` demos | `7,460` | Offline `eval_loss` model selection (pass `--dataset.eval_split=0.1632` in `lerobot-train` to match exactly) |
+| **`test`** *(Frozen)* | `layouts.json` (`"split": "test"` entries) | `36` layouts | `0` *(no demos)* | Held-out unseen red-cube XY positions for closed-loop physical rollout evaluation only |
+
+```bash
+# Quickstart: skip collection & training and evaluate the published best model directly
+.venv/bin/hf download maxlium/isaac-vla-lab-red-right layouts.json \
+  --repo-type dataset --local-dir datasets/hf-red-right
+.venv/bin/hf download maxlium/smolvla-isaac-vla-lab-red-right \
+  --local-dir outputs/hf-smolvla-red-right
+
+OMNI_KIT_ACCEPT_EULA=YES ./scripts/05_eval_policy.sh \
+  --test-manifest datasets/hf-red-right/layouts.json \
+  --checkpoint outputs/hf-smolvla-red-right \
+  --output outputs/eval-hf-red-right \
+  --execute-chunk-steps 5 --policy-gpu 0 --simulation-gpu 0
+```
+
+---
+
+### Full From-Scratch Reproduction (`Stage 1` → `Stage 5`)
 
 Every stage launcher in `scripts/` (`01_*.sh` – `05_*.sh`) automatically locates `.venv` and `max-isaac`, so **every command block below runs directly in a brand-new terminal** without colliding with existing `red-right-script-v1` artifacts *(single-GPU servers: change `--gpus 0,1` to `--gpus 0` and `--policy-gpu 1` to `--policy-gpu 0`)*.
 
